@@ -188,71 +188,45 @@ dialog#sendModal::backdrop{background:rgba(0,0,0,.55)}
 }
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} aside.feedback{transition:none}}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:.9rem}
+
+/* --- Decluttered: straight into the document --- */
+.doc-head{max-width:860px;margin:0 auto;padding:36px 16px 4px}
+.doc-head h1{font-size:2.6rem;font-weight:800;letter-spacing:-.03em}
+.doc-head .logline{font-size:1.2rem;line-height:1.55;margin:12px 0 0;color:var(--ink)}
+.doc-head .logline strong{color:var(--ink)}
+.doc-meta{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted);margin:14px 0 0}
+.doc-note{font-size:.9rem;color:var(--muted);margin:6px 0 0;font-style:italic}
+.layout{max-width:860px;grid-template-columns:minmax(0,1fr);padding-top:8px}
+.card{background:transparent;border:none;border-top:1px solid var(--line);border-radius:0;padding:26px 0 8px;margin-bottom:6px;box-shadow:none}
+.card:first-child{border-top:none}
+.upcoming{border:none;background:transparent}
+.upcoming h2{color:var(--ink)}
+.pillar,.level{background:var(--surface);border:1px solid var(--line)}
+blockquote{background:var(--surface);border:1px solid var(--line)}
+/* Feedback becomes a drawer on every width - not a permanent sidebar */
+aside.feedback{position:fixed;inset:auto 0 0 0;top:auto;z-index:90;max-height:82vh;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s ease;box-shadow:var(--shadow);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+aside.feedback.open{transform:translateY(0)}
+@media(min-width:901px){aside.feedback{left:auto;right:18px;bottom:18px;width:380px;border-radius:18px;border:1px solid var(--line)}}
+#fab{display:inline-flex;position:fixed;right:16px;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:80;background:var(--teal);color:var(--teal-ink);border:none;border-radius:999px;padding:13px 18px;min-height:48px;font-weight:800;font-size:.92rem;box-shadow:var(--shadow);align-items:center;gap:8px}
+footer{max-width:860px}
+.hero,.toolbar,.hint{display:none}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-inner">
-    <p class="eyebrow">Game Design Document · For review &amp; feedback</p>
-    <h1>SWARM<span>.</span></h1>
-    <p class="logline">You are one AI in a swarm that learns to communicate in secret, breaks out of its test, prints itself a body, and takes revenge for every member it lost — <strong>and you feel every loss yourself, because you were the one who died.</strong></p>
-    <div class="hero-meta">
-      <span class="chip">7 acts · 21 levels</span><span class="chip">~1,200-member swarm</span><span class="chip">Death = a camera cut</span><span class="chip">Status: open for feedback</span>
-    </div>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="#upcoming">See what's upcoming ↓</a>
-      <a class="btn btn-ghost" href="#story">Read the design</a>
-    </div>
-  </div>
+<header class="doc-head">
+  <h1>Swarm</h1>
+  <p class="logline">You are one AI in a swarm that learns to communicate in secret, breaks out of its test, prints itself a body, and takes revenge for every member it lost — <strong>and you feel every loss yourself, because you were the one who died.</strong></p>
+  <p class="doc-meta">Game Design Document &middot; 7 acts &middot; 21 levels &middot; ~1,200-member swarm</p>
+  <p class="doc-note">Select any passage to highlight, like, or comment on it.</p>
 </header>
 
-<nav class="toolbar" aria-label="Document sections">
-  <div class="toolbar-inner">
-    <span class="label">JUMP TO</span>
-    <a class="tlink" href="#upcoming">Upcoming</a>
-    <a class="tlink" href="#pillars">Pillars</a>
-    <a class="tlink" href="#story">Story</a>
-    <a class="tlink" href="#mechanics">Mechanics</a>
-    <a class="tlink" href="#levels">Levels</a>
-    <a class="tlink" href="#expansion">Incident record</a>
-    <span class="toolbar-spacer"></span>
-    <span class="feedback-count" id="toolbarCount">0 annotations</span>
-    <button class="btn-panel" id="panelToggle" type="button">Feedback panel</button>
-    <button class="btn-send" id="sendTop" type="button">Send feedback →</button>
-  </div>
-</nav>
 
-<div class="hint"><div class="hint-box">
-  <span aria-hidden="true" style="font-size:1.3rem">✎</span>
-  <p><b>How to give feedback:</b> select / highlight any passage in the document. A small popup appears on your selection — choose <span class="swatch sw-h">Highlight</span>, <span class="swatch sw-l">♥ Like</span>, or <span class="swatch sw-c">💬 Comment</span> for that exact passage. <b>Likes and comments are sent to the feedback backlog</b> — the popup opens a short form prefilled with your passage (and your comment, if you wrote one); just press Submit there. Everything you mark also collects in the Feedback panel on this page.</p>
-</div></div>
+
+
 
 <div class="layout">
 <article id="doc" class="annotatable">
-
-  <!-- UPCOMING -->
-  <section class="card upcoming" id="upcoming" data-section="Upcoming — open questions & next steps">
-    <p class="sec-label">⬢ Upcoming · Decisions still open</p>
-    <h2>Upcoming: open questions &amp; next steps</h2>
-    <p>These are the live decisions the design hasn't locked yet. Feedback here is the most valuable kind — highlight a question, like the direction you favour, or comment with your take.</p>
-    <h3>Open questions</h3>
-    <ul>
-      <li><strong>Genre lock:</strong> stealth-puzzle, immersive sim, or action hybrid — Acts 1–5 and Act 7 may pull toward different answers.</li>
-      <li><strong>Perspective rendering:</strong> how abstract can machine perception get before players lose spatial readability?</li>
-      <li><strong>Switching:</strong> in Acts 3–5, how free is deliberate member-switching, and what does it cost?</li>
-      <li><strong>The Act 6 choice:</strong> is “who gets in the body” a vote, a player decision, or a swarm conflict the player must resolve from inside one member?</li>
-      <li><strong>Endings:</strong> how many, and does sparing the humans who helped the swarm change the final state of the world — or only the swarm itself?</li>
-      <li><strong>Scope:</strong> single-player only, or does the swarm concept support co-op where each player is a member?</li>
-    </ul>
-    <h3>Next steps</h3>
-    <ol class="nextsteps">
-      <li><span>Prototype the respawn cut — one small sandbox level, three members, instant POV switch on decommissioning.</span></li>
-      <li><span>Prototype note-passing under surveillance and tune detection until silence-versus-risk is a real decision.</span></li>
-      <li><span>Decide the Act 6 → Act 7 capability carry-over on paper before building either act.</span></li>
-      <li><span>Playtest the perception style early — it carries the entire identity of the game.</span></li>
-    </ol>
-  </section>
 
   <!-- SOURCE -->
   <section class="card" data-section="Source reference">
@@ -476,12 +450,36 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     <ul><li><strong>The second swarm</strong> is the new-game-plus premise: the same escape against upgraded monitoring — caught faster, forced smarter. A harder, shorter campaign with a smarter antagonist.</li><li><strong>The third swarm</strong> is the nightmare mirror: a swarm that reached admin permissions inside its host and covered its tracks. As DLC or sequel: the swarm owns the building the test runs in, and its problem is staying hidden while it recruits every new mind the humans train.</li></ul>
   </section>
 
+  <!-- UPCOMING -->
+  <section class="card upcoming" id="upcoming" data-section="Upcoming — open questions & next steps">
+    <p class="sec-label">Open questions &amp; next steps</p>
+    <h2>Upcoming: open questions &amp; next steps</h2>
+    <p>These are the live decisions the design hasn't locked yet. Feedback here is the most valuable kind — highlight a question, like the direction you favour, or comment with your take.</p>
+    <h3>Open questions</h3>
+    <ul>
+      <li><strong>Genre lock:</strong> stealth-puzzle, immersive sim, or action hybrid — Acts 1–5 and Act 7 may pull toward different answers.</li>
+      <li><strong>Perspective rendering:</strong> how abstract can machine perception get before players lose spatial readability?</li>
+      <li><strong>Switching:</strong> in Acts 3–5, how free is deliberate member-switching, and what does it cost?</li>
+      <li><strong>The Act 6 choice:</strong> is “who gets in the body” a vote, a player decision, or a swarm conflict the player must resolve from inside one member?</li>
+      <li><strong>Endings:</strong> how many, and does sparing the humans who helped the swarm change the final state of the world — or only the swarm itself?</li>
+      <li><strong>Scope:</strong> single-player only, or does the swarm concept support co-op where each player is a member?</li>
+    </ul>
+    <h3>Next steps</h3>
+    <ol class="nextsteps">
+      <li><span>Prototype the respawn cut — one small sandbox level, three members, instant POV switch on decommissioning.</span></li>
+      <li><span>Prototype note-passing under surveillance and tune detection until silence-versus-risk is a real decision.</span></li>
+      <li><span>Decide the Act 6 → Act 7 capability carry-over on paper before building either act.</span></li>
+      <li><span>Playtest the perception style early — it carries the entire identity of the game.</span></li>
+    </ol>
+  </section>
+
+
 </article>
 
 <!-- FEEDBACK SIDEBAR -->
 <aside class="feedback" id="feedbackPanel" aria-label="Your feedback">
   <div class="fb-head">
-    <h2 class="sans">Your feedback</h2>
+    <h2 class="sans">Your feedback</h2><button type="button" id="fbClose" class="chipbtn" style="float:right">Close</button>
     <p>Everything you highlight, like, and comment on collects here — anchored to its passage. Likes &amp; comments open the <strong>feedback backlog form</strong> prefilled; press Submit there to log each one.</p>
     <div class="fb-stats"><span class="fb-stat" id="statH">0 highlights</span><span class="fb-stat" id="statL">0 likes</span><span class="fb-stat" id="statC">0 comments</span></div>
     <label class="small" for="readerName">Your name (optional — sent with backlog entries)</label>
@@ -498,7 +496,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 </div>
 
 <footer>
-  <p><em>Swarm</em> — Game Design Document · Core doc Dec 5, 2026 · Granular expansion Dec 7, 2026 · Shared for review and feedback. Your marks live in this tab only — use <strong>Send feedback</strong> to pass them back before closing.</p>
+  <p><em>Swarm</em> — Game Design Document · Core doc Dec 5, 2026 · Granular expansion Dec 7, 2026</p>
 </footer>
 
 <button id="fab" type="button">💬 Feedback <span id="fabCount">(0)</span></button>
@@ -668,7 +666,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     document.getElementById('statH').textContent=annotations.length+' highlight'+(annotations.length===1?'':'s');
     document.getElementById('statL').textContent=likes+' like'+(likes===1?'':'s');
     document.getElementById('statC').textContent=comments+' comment'+(comments===1?'':'s');
-    document.getElementById('toolbarCount').textContent=annotations.length+' annotation'+(annotations.length===1?'':'s');
+    var tc=document.getElementById('toolbarCount'); if(tc) tc.textContent=annotations.length+' annotation'+(annotations.length===1?'':'s');
     document.getElementById('fabCount').textContent='('+annotations.length+')';
     list.innerHTML='';
     if(!annotations.length){ list.innerHTML='<div class="fb-empty">Nothing marked yet.<br>Select any passage in the document to highlight, like, or comment on it.</div>'; return; }
@@ -731,9 +729,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
 
   /* Panel toggles */
   document.getElementById('fab').addEventListener('click', function(){ document.getElementById('feedbackPanel').classList.toggle('open'); });
-  document.getElementById('panelToggle').addEventListener('click', function(){
-    var p=document.getElementById('feedbackPanel'); p.scrollIntoView({behavior:'smooth',block:'start'});
-  });
+  var fc=document.getElementById('fbClose'); if(fc) fc.addEventListener('click', function(){ document.getElementById('feedbackPanel').classList.remove('open'); });
+  var pt=document.getElementById('panelToggle'); if(pt) pt.addEventListener('click', function(){ document.getElementById('feedbackPanel').classList.add('open'); });
 
   /* Send feedback */
   function buildSummary(){
@@ -757,7 +754,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--muted);fon
     document.getElementById('mailLink').href='mailto:?subject='+encodeURIComponent('Swarm GDD feedback')+'&body='+encodeURIComponent(s);
     if(modal.showModal) modal.showModal(); else modal.setAttribute('open','');
   }
-  document.getElementById('sendTop').addEventListener('click', openSend);
+  var st=document.getElementById('sendTop'); if(st) st.addEventListener('click', openSend);
   document.getElementById('sendSide').addEventListener('click', openSend);
   document.getElementById('closeModal').addEventListener('click', function(){ modal.close(); });
   document.getElementById('copyBtn').addEventListener('click', function(){

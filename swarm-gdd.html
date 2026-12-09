@@ -480,16 +480,15 @@ footer{max-width:860px}
 <aside class="feedback" id="feedbackPanel" aria-label="Your feedback">
   <div class="fb-head">
     <h2 class="sans">Your feedback</h2><button type="button" id="fbClose" class="chipbtn" style="float:right">Close</button>
-    <p>Everything you highlight, like, and comment on collects here — anchored to its passage. Likes &amp; comments open the <strong>feedback backlog form</strong> prefilled; press Submit there to log each one.</p>
+    <p>Everything you highlight, like, and comment on collects here — anchored to its passage. When you're ready, send it in with the backlog link below.</p>
     <div class="fb-stats"><span class="fb-stat" id="statH">0 highlights</span><span class="fb-stat" id="statL">0 likes</span><span class="fb-stat" id="statC">0 comments</span></div>
-    <label class="small" for="readerName">Your name (optional — sent with backlog entries)</label>
-    <input class="name-field" id="readerName" type="text" placeholder="Your name" autocomplete="name">
   </div>
   <div class="fb-list" id="fbList">
     <div class="fb-empty" id="fbEmpty">Nothing marked yet.<br>Select any passage in the document to highlight, like, or comment on it.</div>
   </div>
   <div class="fb-foot">
-    <button class="btn-send" id="sendSide" type="button">Send feedback →</button>
+    <a class="btn-send" href="https://docs.google.com/forms/d/e/1FAIpQLSdjqiOnDL8oI69HwXByvZZKEb4MXgHa41nKFDQGLxw7GX5ObQ/viewform" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;text-align:center;text-decoration:none">Send feedback to the backlog</a>
+    <button class="btn-send" id="sendSide" type="button">Copy feedback summary</button>
     <button class="btn-clear" id="clearAll" type="button">Clear all my marks</button>
   </div>
 </aside>
@@ -506,19 +505,18 @@ footer{max-width:860px}
   <div class="pop-row">
     <button type="button" data-act="highlight">✎ Highlight</button>
     <div class="sep"></div>
-    <button type="button" data-act="like">♥ Like → backlog</button>
+    <button type="button" data-act="like">♥ Like</button>
     <div class="sep"></div>
     <button type="button" data-act="comment">💬 Comment</button>
   </div>
   <div id="popComment">
     <label class="small" for="popCommentText" style="color:inherit">Comment on this passage</label>
     <textarea id="popCommentText" placeholder="Your thought on this exact passage…"></textarea>
-    <input id="popName" type="text" placeholder="Your name (optional)" autocomplete="name">
     <div class="pop-actions">
-      <button type="button" class="btn-backlog" id="popSendBacklog">Send to feedback backlog →</button>
+      <button type="button" class="btn-backlog" id="popAddComment">Add comment</button>
       <button type="button" id="popCancel">Cancel</button>
     </div>
-    <p class="small" style="margin:6px 0 0;color:inherit;opacity:.75">Opens the backlog form prefilled with this passage + your comment — press Submit there to log it.</p>
+    <p class="small" style="margin:6px 0 0;color:inherit;opacity:.75">Your comment stays on this page — send it in later with “Send feedback to the backlog” in the feedback panel.</p>
   </div>
 </div>
 
@@ -526,7 +524,7 @@ footer{max-width:860px}
 <dialog id="sendModal">
   <div class="modal-in">
     <h2 class="sans">Send your feedback</h2>
-    <p class="small" style="margin:0 0 12px">Likes and comments are logged per-passage through the <strong>feedback backlog form</strong> (use “Send to feedback backlog” on any marked passage). This summary bundles everything you've marked into one text — email it or copy it as a backup.</p>
+    <p class="small" style="margin:0 0 12px">This summary bundles everything you've marked into one text — email it, copy it, or paste it into the feedback backlog form.</p>
     <textarea id="summaryText" readonly aria-label="Feedback summary"></textarea>
     <div class="modal-actions">
       <a class="btn-mail" id="mailLink" href="#">✉ Open in email</a>
@@ -543,28 +541,6 @@ footer{max-width:860px}
   var popup=document.getElementById('selPopup');
   var list=document.getElementById('fbList');
   var doc=document.getElementById('doc');
-
-  /* Feedback backlog — Google Form with URL prefill */
-  var FORM_BASE='https://docs.google.com/forms/d/e/1FAIpQLSdjqiOnDL8oI69HwXByvZZKEb4MXgHa41nKFDQGLxw7GX5ObQ/viewform';
-  function readerName(){
-    var side=document.getElementById('readerName'); var pop=document.getElementById('popName');
-    return ((side&&side.value.trim())||(pop&&pop.value.trim())||'');
-  }
-  function backlogUrl(passage, type, comment, name){
-    var p=new URLSearchParams();
-    p.set('usp','pp_url');
-    p.set('entry.560402380', passage||'');
-    p.set('entry.217053001', type||'Comment');
-    if(comment) p.set('entry.1073538500', comment);
-    if(name) p.set('entry.1284211327', name);
-    return FORM_BASE+'?'+p.toString();
-  }
-  function openBacklog(a, commentText){
-    var type=a.liked ? (commentText||a.comments.length ? 'Like + Comment' : 'Like') : 'Comment';
-    var c=commentText || (a.comments.length ? a.comments.map(function(x){return x.text}).join('\n') : '');
-    window.open(backlogUrl(a.text, type, c, readerName()), '_blank', 'noopener');
-    a.sentToBacklog=true;
-  }
 
   function sectionFor(node){
     var el=node.nodeType===3?node.parentElement:node;
@@ -595,13 +571,10 @@ footer{max-width:860px}
   popup.addEventListener('click', function(e){
     var btn=e.target.closest('button'); if(!btn) return;
     if(btn.id==='popCancel'){ hidePopup(); return; }
-    if(btn.id==='popSendBacklog'){
+    if(btn.id==='popAddComment'){
       if(!pendingRange) return;
       var ctext=document.getElementById('popCommentText').value.trim();
-      var pname=document.getElementById('popName').value.trim();
-      if(pname){ var side=document.getElementById('readerName'); if(side && !side.value) side.value=pname; }
-      var a=createAnnotation('comment', pendingRange, pendingText, pendingSection, ctext);
-      if(a) openBacklog(a, ctext);
+      createAnnotation('comment', pendingRange, pendingText, pendingSection, ctext);
       document.getElementById('popCommentText').value='';
       hidePopup(); window.getSelection().removeAllRanges();
       return;
@@ -609,19 +582,16 @@ footer{max-width:860px}
     if(!btn.dataset.act || !pendingRange) return;
     if(btn.dataset.act==='comment'){
       document.getElementById('popComment').classList.add('open');
-      var pn=document.getElementById('popName'); var sideN=document.getElementById('readerName');
-      if(sideN && sideN.value && !pn.value) pn.value=sideN.value;
       setTimeout(function(){ document.getElementById('popCommentText').focus(); },30);
       return;
     }
-    var ann=createAnnotation(btn.dataset.act, pendingRange, pendingText, pendingSection, '');
-    if(btn.dataset.act==='like' && ann) openBacklog(ann, '');
+    createAnnotation(btn.dataset.act, pendingRange, pendingText, pendingSection, '');
     hidePopup(); window.getSelection().removeAllRanges();
   });
 
   function createAnnotation(kind, range, text, section, initialComment){
     counter++;
-    var a={id:'a'+counter, kind:kind, text:text, section:section, liked:kind==='like', likes:kind==='like'?1:0, comments:[], sentToBacklog:false};
+    var a={id:'a'+counter, kind:kind, text:text, section:section, liked:kind==='like', likes:kind==='like'?1:0, comments:[]};
     if(initialComment) a.comments.push({text:initialComment, when:new Date().toLocaleString()});
     annotations.push(a);
     var mark=document.createElement('mark');
@@ -680,9 +650,7 @@ footer{max-width:860px}
         +'<div class="thread"><div class="thread-list">'+threadHtml+'</div>'
         +'<label class="small" for="ta-'+a.id+'">Comment on this passage</label>'
         +'<textarea id="ta-'+a.id+'" placeholder="Your thought on this exact passage…"></textarea>'
-        +'<div class="addrow"><button type="button" class="btn-add" data-add="'+a.id+'">Add comment → backlog</button></div></div>'
-        +'<div class="addrow" style="margin-top:8px"><button type="button" class="btn-backlog-card" data-backlog="'+a.id+'">Send to feedback backlog →</button>'
-        +(a.sentToBacklog?'<span class="fb-sent">opened for submission ✓</span>':'')+'</div>';
+        +'<div class="addrow"><button type="button" class="btn-add" data-add="'+a.id+'">Add comment</button></div></div>';
       list.appendChild(card);
     });
     list.querySelectorAll('[data-like]').forEach(function(b){ b.addEventListener('click', function(){ toggleLike(b.dataset.like); }); });
@@ -697,12 +665,6 @@ footer{max-width:860px}
       a.comments.push({text:v, when:new Date().toLocaleString()});
       var mark=document.querySelector('mark[data-id="'+a.id+'"]');
       if(mark){ if(a.kind==='highlight'){ a.kind='comment'; mark.dataset.kind='comment'; } addCommentBadge(mark,a); }
-      openBacklog(a, v);
-      render(); focusAnnotation(a.id,false);
-    }); });
-    list.querySelectorAll('[data-backlog]').forEach(function(b){ b.addEventListener('click', function(){
-      var a=annotations.find(function(x){return x.id===b.dataset.backlog}); if(!a) return;
-      openBacklog(a, '');
       render(); focusAnnotation(a.id,false);
     }); });
   }
@@ -711,7 +673,7 @@ footer{max-width:860px}
     a.liked=!a.liked; a.likes=a.liked?1:0;
     var mark=document.querySelector('mark[data-id="'+id+'"]');
     var badge=document.querySelector('[data-badge-for="'+id+'"]');
-    if(a.liked){ if(mark && !badge) addBadge(mark,a); if(badge) badge.textContent='♥ '+a.likes; if(mark && a.kind==='highlight'){a.kind='like'; mark.dataset.kind='like';} openBacklog(a,''); }
+    if(a.liked){ if(mark && !badge) addBadge(mark,a); if(badge) badge.textContent='♥ '+a.likes; if(mark && a.kind==='highlight'){a.kind='like'; mark.dataset.kind='like';} }
     else { if(badge) badge.remove(); }
     render();
   }
